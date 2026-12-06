@@ -1,0 +1,95 @@
+name: Build & Release Android APKs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 SDK & Build-Tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Run Android Unit Tests
+        run: gradle testReleaseUnitTest --no-daemon
+
+      - name: Build Signed Release APKs
+        run: |
+          gradle --no-daemon \
+            :caller-compass:assembleRelease \
+            :omnipost-app:assembleRelease \
+            :jarvis-app:assembleRelease \
+            :xray-mirror-app:assembleRelease \
+            :moneyprinter-app:assembleRelease
+
+      - name: Collect & Download Official APKs
+        run: |
+          mkdir -p dist-apks
+          cp caller-compass/build/outputs/apk/release/caller-compass-release.apk dist-apks/CallerCompass-v1.0.0.apk
+          cp omnipost-app/build/outputs/apk/release/omnipost-app-release.apk dist-apks/OmniPost-v1.0.0.apk
+          cp jarvis-app/build/outputs/apk/release/jarvis-app-release.apk dist-apks/Jarvis-v1.0.0.apk
+          cp xray-mirror-app/build/outputs/apk/release/xray-mirror-app-release.apk dist-apks/XRayMirror-v1.0.0.apk
+          cp moneyprinter-app/build/outputs/apk/release/moneyprinter-app-release.apk dist-apks/MoneyPrinter-v1.0.0.apk
+
+          curl -fSL -o dist-apks/LocalSend-1.19.0-android-arm64v8.apk \
+            "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk"
+          curl -fSL -o dist-apks/AppFlowy-0.15.1-android.apk \
+            "https://github.com/AppFlowy-IO/AppFlowy/releases/download/v0.15.1/AppFlowy-0.15.1-android.apk"
+
+      - name: Verify All APKs (aapt2 + apksigner)
+        run: |
+          AAPT2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          for apk in dist-apks/*.apk; do
+            echo "=== Verifying $apk ==="
+            "$AAPT2" dump badging "$apk" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^native-code:" | head -n 6
+            "$APKSIGNER" verify --verbose "$apk" | grep -E "Verifies|Verified using"
+          done
+          (cd dist-apks && sha256sum *.apk > SHA256SUMS.txt)
+          cat dist-apks/SHA256SUMS.txt
+
+      - name: Upload APKs as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: realme-13-5g-apk-suite
+          path: dist-apks/*
+
+      - name: Publish Organized GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release create v1.0.0 \
+              --title "Android APK Suite v1.0.0 (Realme 13 5G)" \
+              --notes-file RELEASE_NOTES.md
+          else
+            gh release edit v1.0.0 \
+              --title "Android APK Suite v1.0.0 (Realme 13 5G)" \
+              --notes-file RELEASE_NOTES.md
+          fi
+          gh release upload v1.0.0 dist-apks/* --clobber

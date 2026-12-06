@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">X-Ray Mirror</string>
+    <string name="default_local_url">http://127.0.0.1:7878</string>
+    <string name="default_cloud_url"></string>
+    <bool name="allow_camera">true</bool>
+    <bool name="allow_microphone">false</bool>
+    <bool name="allow_file_chooser">false</bool>
+</resources>

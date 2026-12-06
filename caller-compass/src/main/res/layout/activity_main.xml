@@ -1,0 +1,73 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Caller Compass"
+            android:textColor="#121826"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Number lookup using your contacts and your own reports"
+            android:textColor="#4B5563"
+            android:textSize="16sp" />
+        <EditText
+            android:id="@+id/phoneNumber"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:hint="Enter Indian mobile number"
+            android:inputType="phone"
+            android:maxLength="16" />
+        <Button
+            android:id="@+id/lookupButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Look up number" />
+        <TextView
+            android:id="@+id/resultTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Enter a number to search"
+            android:textColor="#121826"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/resultDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="#4B5563"
+            android:textSize="16sp" />
+        <Button
+            android:id="@+id/reportSpamButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Mark as spam on this phone" />
+        <Button
+            android:id="@+id/requestContactsButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Allow contact matching" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="This app does not collect contacts or identify private people from leaked data. For businesses, connect a lawful public-directory API in a future backend release."
+            android:textColor="#6B7280"
+            android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>
