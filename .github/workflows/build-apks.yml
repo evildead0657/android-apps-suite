@@ -45,6 +45,8 @@ jobs:
             :moneyprinter-app:assembleRelease
 
       - name: Collect & Download Official APKs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p dist-apks
           cp caller-compass/build/outputs/apk/release/caller-compass-release.apk dist-apks/CallerCompass-v1.0.0.apk
@@ -53,10 +55,10 @@ jobs:
           cp xray-mirror-app/build/outputs/apk/release/xray-mirror-app-release.apk dist-apks/XRayMirror-v1.0.0.apk
           cp moneyprinter-app/build/outputs/apk/release/moneyprinter-app-release.apk dist-apks/MoneyPrinter-v1.0.0.apk
 
-          curl -fSL -o dist-apks/LocalSend-1.19.0-android-arm64v8.apk \
-            "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk"
-          curl -fSL -o dist-apks/AppFlowy-0.15.1-android.apk \
-            "https://github.com/AppFlowy-IO/AppFlowy/releases/download/v0.15.1/AppFlowy-0.15.1-android.apk"
+          gh release download -R localsend/localsend -p "*-android-arm64v8.apk" -D dist-apks --clobber
+          gh release download -R AppFlowy-IO/AppFlowy -p "*-android.apk" -D dist-apks --clobber || \
+            curl --retry 3 --retry-delay 2 -fSL -o dist-apks/AppFlowy-0.15.1-android.apk \
+              "https://github.com/AppFlowy-IO/AppFlowy/releases/download/0.15.1/AppFlowy-0.15.1-android.apk"
 
       - name: Verify All APKs (aapt2 + apksigner)
         run: |
